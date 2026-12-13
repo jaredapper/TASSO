@@ -98,6 +98,25 @@ const getNumber   = (p, n) => getProp(p, n, "number")?.number ?? null;
 const getCheckbox = (p, n) => getProp(p, n, "checkbox")?.checkbox ?? false;
 const getFiles    = (p, n) => getProp(p, n, "files")?.files ?? [];
 
+// Photos straight from a camera can be several MB. Resize to at most 2000px on
+// the long side and re-save as a progressive JPEG so the site loads fast. If
+// anything goes wrong, keep the original file so the sync never fails over this.
+async function shrinkForWeb(buf, dest) {
+  if (!/\.jpe?g$/i.test(dest)) return buf;
+  try {
+    const { default: sharp } = await import("sharp");
+    const out = await sharp(buf)
+      .rotate()
+      .resize({ width: 2000, height: 2000, fit: "inside", withoutEnlargement: true })
+      .jpeg({ quality: 80, progressive: true, mozjpeg: true })
+      .toBuffer();
+    return out.length < buf.length ? out : buf;
+  } catch (e) {
+    console.warn(`  could not shrink ${dest}: ${e.message}`);
+    return buf;
+  }
+}
+
 async function downloadFile(url, dest) {
   const buf = await withRetry("download", async () => {
     const res = await fetch(url);
@@ -105,7 +124,7 @@ async function downloadFile(url, dest) {
     return Buffer.from(await res.arrayBuffer());
   });
   await fs.mkdir(path.dirname(dest), { recursive: true });
-  await fs.writeFile(dest, buf);
+  await fs.writeFile(dest, await shrinkForWeb(buf, dest));
 }
 
 async function loadJson(p, fallback) {

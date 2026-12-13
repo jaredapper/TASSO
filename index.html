@@ -405,19 +405,19 @@
         <!-- HOME GRID -->
         <div class="grid-container" id="home-view">
             <div class="grid-block" data-category="studio" onclick="switchView('gallery', null, 'studio')">
-                <img src="images/fashion/cover-studio.jpg" alt="Studio" loading="lazy">
+                <img data-src="images/fashion/cover-studio.jpg" alt="Studio" decoding="async" fetchpriority="high">
                 <div class="cat-label">Studio</div>
             </div>
             <div class="grid-block" data-category="street" onclick="switchView('gallery', null, 'street')">
-                <img src="images/street/cover-street.jpg" alt="Street" loading="lazy">
+                <img data-src="images/street/cover-street.jpg" alt="Street" decoding="async" fetchpriority="high">
                 <div class="cat-label">Street</div>
             </div>
             <div class="grid-block" data-category="musical-artists" onclick="switchView('gallery', null, 'musical-artists')">
-                <img src="images/hats/cover-music.jpg" alt="Musical Artists" loading="lazy">
+                <img data-src="images/hats/cover-music.jpg" alt="Musical Artists" decoding="async">
                 <div class="cat-label">Musical Artists</div>
             </div>
             <div class="grid-block" data-category="wedding" onclick="switchView('gallery', null, 'wedding')">
-                <img src="images/wedding/cover-wedding.jpg" alt="Wedding" loading="lazy">
+                <img data-src="images/wedding/cover-wedding.jpg" alt="Wedding" decoding="async">
                 <div class="cat-label">Wedding</div>
             </div>
         </div>
@@ -633,15 +633,29 @@
                 }
             } catch (e) {
                 console.warn('Notion manifest load failed; using built-in defaults.', e);
+            } finally {
+                // Any cover the manifest didn't set falls back to its built-in photo.
+                document.querySelectorAll('#home-view img[data-src]').forEach(img => {
+                    if (!img.getAttribute('src')) img.src = img.dataset.src;
+                });
             }
         }
+        // Start right away so the real covers load first, not after the page finishes.
+        const manifestReady = applyManifest();
 
         // --- PRELOAD ALL GALLERY IMAGES (after manifest) ---
+        // Three at a time, so the photos on screen are never stuck behind the rest.
         window.addEventListener('load', async function() {
-            await applyManifest();
-            Object.values(galleryImages).flat().forEach(function(src) {
-                new Image().src = src;
-            });
+            await manifestReady;
+            const queue = Object.values(galleryImages).flat();
+            let i = 0;
+            function next() {
+                if (i >= queue.length) return;
+                const img = new Image();
+                img.onload = img.onerror = next;
+                img.src = queue[i++];
+            }
+            next(); next(); next();
         });
 
     </script>
