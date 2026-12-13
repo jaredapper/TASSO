@@ -20,7 +20,7 @@ One-click "Publish" and "Preview" via a browser bookmark. No Notion paid plan, n
 ## What you need
 
 - A Cloudflare account (free).
-- A GitHub fine-grained PAT scoped to `japper2277/TASSO` with `Actions: Read and write`.
+- A GitHub fine-grained PAT scoped to `jaredapper/TASSO` with `Actions: Read and write`.
 - `wrangler` CLI installed (`npm i -g wrangler`) **OR** just paste the worker code in the Cloudflare dashboard.
 
 ## Step 1 — Deploy the Worker

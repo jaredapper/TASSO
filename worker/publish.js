@@ -9,10 +9,10 @@
 //   https://<your-worker>.workers.dev/?key=SHARED_SECRET&ref=staging (publishes to staging → preview.tassofilm.com)
 //
 // Required Worker secrets (set via `wrangler secret put` or the Cloudflare dashboard):
-//   GITHUB_PAT     — fine-grained PAT scoped to japper2277/TASSO with Actions: Read and write
+//   GITHUB_PAT     — fine-grained PAT scoped to jaredapper/TASSO with Actions: Read and write
 //   SHARED_SECRET  — random string the bookmark URL carries to prove it's authorized
 
-const REPO = "japper2277/TASSO";
+const REPO = "jaredapper/TASSO";
 const WORKFLOW = "sync-from-notion.yml";
 
 const SITE_URLS = {

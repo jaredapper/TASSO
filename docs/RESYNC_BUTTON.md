@@ -30,8 +30,8 @@ The workflow already has `workflow_dispatch:` enabled (verified in `.github/work
 
 1. Go to https://github.com/settings/personal-access-tokens/new
 2. Token name: `notion-resync-button`
-3. Resource owner: `japper2277`
-4. Repository access: **Only select repositories** → `japper2277/TASSO`
+3. Resource owner: `jaredapper`
+4. Repository access: **Only select repositories** → `jaredapper/TASSO`
 5. Repository permissions:
    - **Actions**: `Read and write`
    - **Metadata**: `Read-only` (auto-added)
@@ -49,7 +49,7 @@ On the "Tasso Photos" parent page (https://www.notion.so/3610a6de99678127a795cf8
 
 | Field | Value |
 |---|---|
-| **URL** | `https://api.github.com/repos/japper2277/TASSO/actions/workflows/sync-from-notion.yml/dispatches` |
+| **URL** | `https://api.github.com/repos/jaredapper/TASSO/actions/workflows/sync-from-notion.yml/dispatches` |
 | **Method** | `POST` (only option Notion offers) |
 
 5. Click **Add custom header** twice and add:
@@ -73,7 +73,7 @@ GitHub requires `ref` (the branch to dispatch on). `main` is correct for this re
 
 ## Step 3 — Verify it worked
 
-- Open https://github.com/japper2277/TASSO/actions
+- Open https://github.com/jaredapper/TASSO/actions
 - You should see a new "Sync photos from Notion" run within a few seconds, source = "manually triggered".
 - A successful run that finds new images will commit `chore: sync photos from Notion [skip ci]` and push. GitHub Pages redeploys automatically.
 - If nothing happens: the button in Notion will surface the HTTP response. `204 No Content` = success. `401` = bad PAT. `404` = PAT lacks Actions write on this repo, or wrong ref/workflow filename. `422` = body or `ref` invalid.
@@ -100,7 +100,7 @@ export default {
       return new Response('Unauthorized', { status: 401 });
     }
     const r = await fetch(
-      'https://api.github.com/repos/japper2277/TASSO/actions/workflows/sync-from-notion.yml/dispatches',
+      'https://api.github.com/repos/jaredapper/TASSO/actions/workflows/sync-from-notion.yml/dispatches',
       {
         method: 'POST',
         headers: {
@@ -128,7 +128,7 @@ curl -X POST \
   -H "Accept: application/vnd.github+json" \
   -H "Authorization: Bearer github_pat_xxxxxxxxxxxx" \
   -H "X-GitHub-Api-Version: 2022-11-28" \
-  https://api.github.com/repos/japper2277/TASSO/actions/workflows/sync-from-notion.yml/dispatches \
+  https://api.github.com/repos/jaredapper/TASSO/actions/workflows/sync-from-notion.yml/dispatches \
   -d '{"ref":"main"}'
 ```
 

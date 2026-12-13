@@ -27,6 +27,6 @@ git push
 
 GitHub Pages automatically rebuilds after each push (takes ~1 minute).
 
-Live URL: https://japper2277.github.io/TASSO/
+Live URL: https://tassofilm.com/
 
-Repo: https://github.com/japper2277/TASSO
+Repo: https://github.com/jaredapper/TASSO
